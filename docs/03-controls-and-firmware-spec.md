@@ -29,7 +29,7 @@ The target channel intensities are:
 - **Cool White Duty:** $B \times (1.0 - T)$ (or equal-power curve so `50/50` mix does not drop perceived brightness)
 - **Warm White Duty:** $B \times T$
 
-*(Exact gamma correction and max-duty clamping will be tuned during bench testing so the 3.8V Cool White strips and 12V Warm White strip match nicely in perceived brightness.)*
+*(Exact gamma correction and max-duty clamping will be tuned during bench testing so the 3x series Cool White strips (`~3.70V` each) and `12V` Warm White strip match nicely in perceived brightness.)*
 
 ### Presets (Double Click Cycle)
 1. **Cool White (~6500K):** $T = 0.0$
@@ -48,7 +48,7 @@ The target channel intensities are:
    - Debounced detection for **Single Click**, **Double Click** (e.g., ~300–400 ms window), **Long Press** (`>= 2000 ms`), and **Hold + Rotate** suppression flag.
 3. **Smooth Transitions:**
    - Soft fade-in / fade-out when toggling ON/OFF or switching presets.
-   - ESP8266 `analogWriteFreq(...)` configured high enough (e.g., `1 kHz – 5 kHz`) to avoid visible flicker or camera banding.
+   - ESP8266 `analogWriteFreq(1000)` (`1 kHz` PWM) — optimal for clean, flicker-free dimming through the `ULN2803APG` Darlington driver without switching losses.
 4. **State Persistence:**
    - Save last brightness, color temperature, and power states to `EEPROM` / `LittleFS` with wear-leveling (delayed write a few seconds after the last adjustment).
 

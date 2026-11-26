@@ -4,16 +4,16 @@ A clean, low-cost **Smart Monitor / Laptop Light Bar** built with salvaged LED s
 
 Inspired by commercial monitor light bars (such as the Xiaomi Mi Computer Monitor Light Bar), this design mounts on a **desk-mounted articulated arm** above a laptop/monitor setup, keeps all power and controller electronics hidden inside the mount/bracket, and leaves only a minimal rotary knob on the desk.
 
-![Concept Render](resources/Gemini_Generated_Image_vn4tgqvn4tgqvn4t.jpeg)
+![Concept Render](resources/prototype.jpeg)
 
 ---
 
 ## Key Features
 
 - **3-Channel Lighting System**
-  - **Cool White (~6500K):** 4x salvaged `~3.8V` high-brightness LED strips with diffusers.
+  - **Cool White (~6500K):** 3x salvaged `~3.8V` high-brightness LED strips wired in series (`~3.70V` each) with diffusers.
   - **Warm White (3000K):** `12V` SMD LED strip mounted between the cool strips for color temperature mixing (~3000K to ~6500K, including ~4500K Natural Daylight).
-  - **Rear RGB Backlight:** `12V` RGB strip with its controller switched via the main controller for ambient bias lighting.
+  - **Rear RGB Backlight:** `1.5 ft` `12V` RGB strip with its controller switched via the main controller for ambient bias lighting.
 - **Single-Knob All-in-One Desk Control (`KY-040`)**
   - **Single Click:** Power ON / OFF
   - **Double Click:** Cycle presets (Cool White -> Warm White -> Natural Daylight)
@@ -21,7 +21,7 @@ Inspired by commercial monitor light bars (such as the Xiaomi Mi Computer Monito
   - **Press & Rotate:** Smooth color temperature tuning (Cool <-> Warm)
   - **Long Press (2s):** Toggle rear `12V` RGB backlight ON / OFF
 - **Clean Desk Footprint**
-  - Controller board, buck converters, and MOSFET drivers sit inside the light bar's arm/bracket enclosure.
+  - Controller board (`NodeMCU`, `1x LM2596` `5V` buck, and `1x ULN2803APG` driver IC) sits inside the light bar's arm/bracket enclosure.
   - Only the rotary encoder sits on the desk, connected via a single thin 5-wire tether cable.
 
 ---
@@ -59,7 +59,7 @@ codebro-smart-lightbar/
 
 - [x] Finalize hardware architecture, single-knob UX, and Bill of Materials
 - [x] Document wiring plan, pinout, and safety bring-up checklist
-- [ ] Procure remaining components and bench-test buck converters & MOSFET stages
+- [ ] Procure remaining components and bench-test `LM2596` & `ULN2803APG` driver stage
 - [ ] Write and flash ESP8266 firmware (`firmware/`)
 - [ ] Solder dot-board controller and build desk-arm enclosure + knob housing
 - [ ] Final assembly and calibration

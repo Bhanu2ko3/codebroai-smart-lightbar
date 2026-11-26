@@ -1,26 +1,36 @@
 # Compact Shopping List (To-Buy Checklist)
 
-A streamlined, space-saving parts list tailored to your existing hardware (`HONOTO 12V 1.5A` adapter, `NodeMCU ESP8266`, `3x KM-5664LA-2A-SMT` cool white strips, and `12V` RGB strip + controller).
+A streamlined, ultra-budget parts list (~**Rs. 870 – 1,340** total) tailored to your existing hardware (`HONOTO 12V 1.5A` adapter, `NodeMCU ESP8266`, `3x KM-5664LA-2A-SMT` cool white strips, and `1.5 ft` `12V` RGB strip + controller).
 
 > [!TIP]
-> **Size-Saving Strategy:** Using a tiny **`Mini-360`** buck converter for the NodeMCU `5V` rail, a panel-mount DC jack, and a compact cut-to-size dot board keeps the controller enclosure slim enough to hide inside the light bar arm/mount.
+> **Final Cost & Size Optimization:**
+> 1. **Single `LM2596`** dedicated strictly to NodeMCU **`5.00V`** (`VIN`) for rock-solid Wi-Fi Web UI stability.
+> 2. **Single `ULN2803APG` IC** (8-channel Darlington array) replaces 3 separate MOSFET modules + all external gate/pull-down resistors.
+> 3. **3x Cool White strips wired in series** (`~3.70V` per strip thanks to `ULN2803APG`'s `~0.9V` drop), eliminating the 2nd buck converter and diode.
 
 ---
 
 ## Parts to Buy
 
-1. **`LM2596` DC-DC Buck Converter (x1)** — Steps `12V` down to `3.5V–3.7V` for the Cool White strips.
-2. **`Mini-360` Mini DC-DC Buck Converter (x1)** — Ultra-compact `12V -> 5.0V` supply for NodeMCU `VIN`. *(Fallback: buy a 2nd `LM2596` if `Mini-360` is unavailable.)*
-3. **`IRLZ44N` Logic-Level N-Channel MOSFET (x3)** — Must be **`IRLZ44N`** (`L` = logic-level for `3.3V` GPIO). *(Fallback: `IRL540N` or `AOD4184` MOSFET modules x3.)*
-4. **`KY-040` Rotary Encoder Module + Knob Cap (x1)** — Single-knob desk controller (`5-pin` module + metal/plastic knob).
-5. **`12V` Warm White (`3000K`) SMD LED Strip (~1 – 1.5 ft)** — Slim `2835` non-waterproof strip fits easily between Cool White strips.
-6. **`220Ω` `1/4W` Resistors (x5)** — 3 needed for MOSFET gates (+ 2 spares).
-7. **`10kΩ` `1/4W` Resistors (x5)** — 3 needed for MOSFET gate pull-downs (+ 2 spares).
-8. **DC Female Barrel Jack — Panel-Mount (`5.5mm x 2.1mm`) (x1)** — Connects to the `HONOTO 12V 1.5A` adapter *(bring the adapter plug to test fit at the shop)*.
-9. **Dot Board / Perfboard (`5cm x 7cm` or smaller) (x1)** — Compact carrier for the 3 MOSFETs, resistors, and `Mini-360` *(can be trimmed to fit enclosure)*.
-10. **Female Pin Header Strip (`40-pin` breakable x1, or `15-pin` x2)** — Optional but recommended so the NodeMCU plugs in cleanly without permanent soldering.
-11. **5-Core Thin Cable (`1.5m – 2m`) (x1)** — Connects the desk `KY-040` knob to the controller box *(skip if repurposing a 5-wire peripheral/ribbon cable)*.
-12. **Thin Hookup Wire (`22AWG`–`24AWG`) + Heat-Shrink Tubing** — Clean internal wiring and compact insulation inside the enclosure.
+1. **`LM2596` DC-DC Buck Converter (x1)** — *~Rs. 250 – 290*
+   - Dedicated `5.00V` rail for **NodeMCU `VIN` only** (standard non-display version; precision brass trimpot).
+2. **`ULN2803APG` 8-Channel Darlington Driver IC — DIP-18 (x1)** — *~Rs. 70*
+   - **Must be `ULN2803` (or `ULN2003A`, Rs. 50) — do NOT buy `ULN2804`.**
+   - Controls all 3 channels (`2` outputs Cool White, `2` outputs Warm White, `4` outputs Rear `1.5 ft` RGB) with zero external resistors.
+3. **`18-Pin` DIP IC Socket (x1)** — *~Rs. 15* *(16-pin if buying `ULN2003A`)*
+   - Solder the socket to the dot board and plug the `ULN2803APG` in afterward to prevent heat damage and allow easy replacement.
+4. **Small Dot Board / Perfboard (`5cm x 7cm` or `4cm x 6cm`) (x1)** — *~Rs. 65 – 100*
+   - Compact carrier for the `ULN2803APG` socket and wire junctions.
+5. **`KY-040` Rotary Encoder Module + Knob Cap (x1)** — *~Rs. 200 – 250*
+   - Single-knob desk controller (`5-pin` module — verify the shop includes the knob cap).
+6. **`12V` Warm White (`3000K`) SMD LED Strip (1m — use ~1 – 1.5 ft)** — *~Rs. 150 – 350*
+   - Ask for **`2835` (or `3528`) Non-Waterproof (`IP20`)** slim strip (no silicone coating). Cut only at marked scissor lines (`✂`).
+7. **DC Female Barrel Jack — Panel-Mount (`5.5mm x 2.1mm`) (x1)** — *~Rs. 40 – 130*
+   - Bring the `HONOTO 12V 1.5A` adapter plug to test-fit at the shop.
+8. **Thin Hookup / Jumper Wires + Heat-Shrink Tubing** — *~Rs. 80 – 150*
+   - Clean internal wiring and compact joint insulation inside the mount.
+9. **5-Core Thin Cable (`1.5m – 2m`) (x1)** — *Rs. 0 if salvaged, ~Rs. 100 – 250 if bought*
+   - Connects the desk `KY-040` knob to the controller box *(reuse scrap Cat5/Cat6 network cable or a 5-wire mouse/peripheral cable if available at home)*.
 
 ---
 
@@ -29,4 +39,4 @@ A streamlined, space-saving parts list tailored to your existing hardware (`HONO
 - `HONOTO ADS-26FSG-12` **`12V 1.5A`** DC Adapter *(use this one — **do NOT** use the `14.4V 1.0A` DSS adapter)*
 - `3x` Cool White LED Strips (`KM-5664LA-2A-SMT`) + Diffusers *(4th kept as spare)*
 - `NodeMCU` (`ESP8266` / `CP2102`)
-- `12V` Rear RGB Strip + Stock RGB Controller (with power-on state memory)
+- `12V` Rear RGB Strip (~1.5 ft) + Stock RGB Controller (with power-on state memory)
