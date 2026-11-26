@@ -34,6 +34,7 @@ Inspired by commercial monitor light bars (such as the Xiaomi Mi Computer Monito
 | [01 — Architecture & BOM](docs/01-architecture-and-bom.md) | System architecture, 5-channel Direct RGB design, mechanical layout, and complete Bill of Materials. |
 | [02 — Wiring & Assembly](docs/02-wiring-and-assembly.md) | Final schematic (`circuit-diagram-v2.png`), NodeMCU 5-PWM pinout, `ULN2803APG` connections, and bring-up checklist. |
 | [03 — Controls & Firmware Spec](docs/03-controls-and-firmware-spec.md) | Single-knob UX, 7+ RGB modes, PC Audio/Screen UDP sync, Web App API, and future `WS2812B` roadmap. |
+| [04 — Future Wireless Knob Upgrade](docs/04-future-wireless-knob-upgrade.md) | Optional `ESP32` + `Pro Micro nRF52840` BLE rechargeable desk knob upgrade plan. |
 | [Compact Shopping List](docs/shopping-list.md) | Space-saving, shop-ready numbered checklist of components to purchase. |
 
 ---
@@ -48,6 +49,7 @@ codebro-smart-lightbar/
 │   ├── 01-architecture-and-bom.md
 │   ├── 02-wiring-and-assembly.md
 │   ├── 03-controls-and-firmware-spec.md
+│   ├── 04-future-wireless-knob-upgrade.md
 │   └── shopping-list.md
 ├── firmware/                              # (Planned) ESP8266 Arduino / PlatformIO source
 ├── hardware/                              # (Planned) Dot-board layouts, 3D-printed mounts/enclosures
