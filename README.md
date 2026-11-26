@@ -33,6 +33,7 @@ Inspired by commercial monitor light bars (such as the Xiaomi Mi Computer Monito
 | [01 — Architecture & BOM](docs/01-architecture-and-bom.md) | System architecture, lighting channels, mechanical layout, and complete Bill of Materials (owned vs. to-buy parts). |
 | [02 — Wiring & Assembly](docs/02-wiring-and-assembly.md) | Power distribution, NodeMCU pinout, MOSFET driver circuit, 5-wire desk knob cable, and pre-power safety checks. |
 | [03 — Controls & Firmware Spec](docs/03-controls-and-firmware-spec.md) | Single-knob UX state machine, color mixing logic, PWM behavior, and firmware roadmap. |
+| [Compact Shopping List](docs/shopping-list.md) | Space-saving, phone-ready numbered checklist of components to purchase. |
 
 ---
 
@@ -45,7 +46,8 @@ codebro-smart-lightbar/
 ├── docs/                                  # Design, hardware, and firmware specs
 │   ├── 01-architecture-and-bom.md
 │   ├── 02-wiring-and-assembly.md
-│   └── 03-controls-and-firmware-spec.md
+│   ├── 03-controls-and-firmware-spec.md
+│   └── shopping-list.md
 ├── firmware/                              # (Planned) ESP8266 Arduino / PlatformIO source
 ├── hardware/                              # (Planned) Schematics, dot-board layouts, CAD mounts
 └── resources/                             # Concept renders, reference diagrams, build photos

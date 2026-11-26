@@ -47,23 +47,24 @@ All rails share a **common ground (`GND`)** and originate from a single `12V 2A+
 ### A. Salvaged / Already Owned Components
 | Item | Qty | Notes |
 | :--- | :--- | :--- |
-| Cool White LED Strips (~3.8V) + Diffusers | 4 | Salvaged from an old rechargeable torch; verified functional |
-| `NodeMCU` (ESP8266) | 1 | Main microcontroller & PWM generator |
-| `12V` RGB LED Strip + Existing Controller | 1 set | Rear ambient backlight |
+| Cool White LED Strips (`KM-5664LA-2A-SMT`, ~3.8V) + Diffusers | 3 (4 total) | Salvaged from an old torch; each LED has an individual SMD current-limiting resistor (3 strips keep bar compact & lower draw) |
+| `NodeMCU` (ESP8266, `CP2102`) | 1 | Main microcontroller & PWM generator (`Vin +5V Recommended, +10V MAX`) |
+| `HONOTO` `12V 1.5A` DC Adapter (`ADS-26FSG-12`) | 1 | Regulated `18W` supply (sufficient for 3 cool strips + 1 ft warm strip + short rear RGB; **do not** use `14.4V` adapter) |
+| `12V` RGB LED Strip + Existing Controller | 1 set | Rear ambient backlight (verified to retain last state on power-up) |
 | 5-Core Cable (e.g., old mouse cable) | 1 | Connects desk `KY-040` knob to controller box |
 
 ### B. Components to Purchase
-*(Estimated local budget from initial planning: ~LKR 1,200 – 2,000, excluding adapter if already owned)*
+*(See [shopping-list.md](shopping-list.md) for the compact, shop-ready checklist.)*
 
 | Component | Qty | Specification / Notes | Est. Cost (LKR) |
 | :--- | :--- | :--- | :--- |
-| `LM2596` DC-DC Buck Converter | 2 | 1x set to `3.8V` (Cool White), 1x set to `5.0V` (NodeMCU) | 500 – 700 |
+| `LM2596` DC-DC Buck Converter | 1 | Set to `3.5V–3.7V` for Cool White LEDs | 250 – 350 |
+| `Mini-360` Mini DC-DC Buck Converter | 1 | Compact `5.0V` regulator for NodeMCU `VIN` (or a 2nd `LM2596`) | 150 – 250 |
 | `KY-040` Rotary Encoder Module + Knob | 1 | 5-pin module (`CLK`, `DT`, `SW`, `+`, `GND`) with push-button | 150 – 250 |
-| Logic-Level N-Channel MOSFET | 3 | **Prefer `IRLZ44N`** (`IRFZ44N` also noted, see note below) | 200 – 400 |
-| `12V` Warm White (`3000K`) SMD LED Strip | ~1 ft | Mounted between cool white strips | 150 – 250 |
-| Resistors (`220Ω` and `10kΩ`) | 3 each | Gate current-limiting (`220Ω`) and pull-down (`10kΩ`) | ~50 |
-| Dot Board / Perfboard, Wires, Project Box | 1 set | For soldering MOSFET stage & housing controller | ~200 |
-| `12V 2A+` Power Adapter + DC Female Jack | 1 | Must be rated `>= 2A` to handle all 3 channels simultaneously | *(varies if not owned)* |
+| Logic-Level N-Channel MOSFET | 3 | **Must be `IRLZ44N`** (`IRL540N` / `AOD4184` as fallback) | 200 – 400 |
+| `12V` Warm White (`3000K`) SMD LED Strip | ~1–1.5 ft | Slim `2835` non-waterproof strip mounted between cool white strips | 150 – 250 |
+| Resistors (`220Ω` and `10kΩ`, `1/4W`) | 5 each | Gate current-limiting (`220Ω`) and pull-down (`10kΩ`) + spares | ~50 |
+| DC Female Jack (`5.5x2.1mm`), Dot Board, Pin Headers, Wire, Heat-Shrink | 1 set | Compact assembly & panel-mount `12V` input | ~250 |
 
 > [!TIP]
 > **MOSFET Selection (`IRLZ44N` vs. `IRFZ44N`):** The NodeMCU ESP8266 outputs `3.3V` logic on its GPIO pins. Always prefer **`IRLZ44N`** (logic-level gate) so the MOSFET turns on fully at `3.3V` without excessive heat or reduced LED brightness.
