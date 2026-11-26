@@ -2,58 +2,83 @@
 
 ## 1. Control Philosophy ("Single Knob, Full Control")
 
-The entire light bar and rear backlight are controlled from a single `KY-040` rotary encoder on the desk, replicating the tactile workflow of commercial monitor light bars while adding rear RGB control.
+The entire light bar—including front Cool/Warm illumination and the direct 4-pin `12V` rear RGB backlight—is controlled from a single `KY-040` rotary encoder on the desk and a built-in Wi-Fi Web App, eliminating separate remotes while staying 100% software-upgradable via USB or Wi-Fi OTA.
 
 ---
 
-## 2. Input Gesture Mapping
+## 2. Phase 1 — Core MVP Specification (Day-1 Build)
+
+### A. Single-Knob Input Gesture Mapping (`KY-040`)
 
 | Gesture | Action | Target |
 | :--- | :--- | :--- |
-| **Single Click** | Toggle Main Light **ON / OFF** | Cool White + Warm White |
-| **Double Click** | Cycle Color Presets: **Cool White -> Warm White -> Natural Daylight** | Cool + Warm mix |
-| **Rotate (unpressed)** | Adjust Brightness smoothly (`0%` to `100%`) | Active main light mix |
+| **Single Click** | Toggle Main Light **ON / OFF** (with smooth fade) | Cool White + Warm White |
+| **Double Click** | Cycle White Presets: **Cool White -> Warm White -> Natural Daylight** | Cool + Warm mix |
+| **Triple Click** | Cycle **7+ Rear RGB Modes** (or jump to Favorite Scene) | Direct RGB (`R/G/B`) |
+| **Rotate (unpressed)** | Adjust Brightness smoothly (`0%` to `100%`) | Active front light mix |
 | **Press & Rotate** | Smoothly shift Color Temperature (**Cool <-> Warm**) | Cool / Warm balance |
-| **Long Press (`>= 2s`)** | Toggle Rear `12V` RGB Backlight **ON / OFF** | Rear RGB channel (`D7`) |
+| **Long Press (`>= 2s`)** | Toggle Rear `12V` RGB Backlight **ON / OFF** *(works even when front light is OFF)* | Direct RGB (`D7, D8, D1`) |
+
+### B. Core MVP Firmware Requirements (`firmware/`)
+
+1. **Quadrature Encoder Decoding + Velocity Acceleration (`D2`, `RX`):**
+   - Debounced decoding for the 20-detent `KY-040` (`D2/GPIO4` interrupt + `RX/GPIO3`).
+   - **Dynamic step scaling:** Slow turns adjust finely (`~2%` per click); fast turns accelerate (`~6%–8%` per click) so `0% -> 100%` takes one comfortable wrist turn.
+   - Cleanly separates **Rotate** from **Press & Rotate** so holding and twisting never triggers a false click on release.
+2. **Button State Machine (`D3 / GPIO0`):**
+   - Debounced detection for **Single Click**, **Double Click**, **Triple Click**, **Long Press** (`>= 2000 ms`), and **Press & Rotate** suppression.
+3. **5-Channel `1 kHz` Gamma-Corrected PWM (`D5, D6, D7, D8, D1`):**
+   - Configure `analogWriteFreq(1000)` (`1 kHz`) — optimal for flicker-free dimming through the `ULN2803APG` Darlington driver without switching losses.
+   - Gamma-corrected curves (`gamma ≈ 2.2`) for both White mixing ($B \in [0, 1]$, $T \in [0, 1]$) and `R, G, B` channels so perceived brightness and color transitions feel silky smooth.
+4. **7+ Built-In Direct RGB Modes:**
+   1. **Solid Static Color** (16M colors + custom hue)
+   2. **Smooth Rainbow Cycle** (continuous full-spectrum crossfade)
+   3. **Breathing / Pulse** (gentle ambient inhale/exhale)
+   4. **Sunset Glow** (warm amber / deep orange / soft magenta fade)
+   5. **Cyber / Gaming Dual-Tone** (cyan <-> magenta / purple blend)
+   6. **Candle / Fireplace Flicker** (organic warm flicker)
+   7. **Party / Fast Strobe** (energetic color transitions)
+5. **Wear-Leveled State Persistence (`EEPROM` / `LittleFS`):**
+   - Saves last front brightness, color temperature, RGB mode/color, and power states ~5 seconds after the last adjustment.
+6. **Desk Pod Ergonomics Note (Mechanical):**
+   - Add small weights (metal washers/nuts) and a thin rubber anti-slip pad inside the `KY-040` desk enclosure so one-handed **Press & Rotate** feels planted and never slides.
 
 ---
 
-## 3. Lighting & PWM Behavior
+## 3. Phase 2 — Smart Software, Web App & PC Sync (`Rs. 0` Hardware Cost)
 
-### Color Modes & Mixing
-Let:
-- $B \in [0.0, 1.0]$ be the master brightness level (`0%` to `100%`).
-- $T \in [0.0, 1.0]$ be the color temperature balance (`0.0` = pure Cool White, `0.5` = Natural Daylight mix, `1.0` = pure Warm White).
+All features below run **100% in ESP8266 firmware** on the exact same circuit—flashable anytime via USB or OTA:
 
-The target channel intensities are:
-- **Cool White Duty:** $B \times (1.0 - T)$ (or equal-power curve so `50/50` mix does not drop perceived brightness)
-- **Warm White Duty:** $B \times T$
-
-*(Exact gamma correction and max-duty clamping will be tuned during bench testing so the 3x series Cool White strips (`~3.70V` each) and `12V` Warm White strip match nicely in perceived brightness.)*
-
-### Presets (Double Click Cycle)
-1. **Cool White (~6500K):** $T = 0.0$
-2. **Warm White (~3000K):** $T = 1.0$
-3. **Natural Daylight (~4500K):** $T = 0.5$
+1. **Built-in Responsive Web App (`http://lightbar.local`):**
+   - Mobile & desktop browser PWA hosted directly on the NodeMCU: Front Brightness & Color Temp sliders, RGB Color Wheel, 7+ Mode selector, and 1-tap scenes (**Coding Focus**, **Warm Reading**, **Night Relax**, **RGB Cinema**).
+2. **Scalable REST + WebSocket API:**
+   - Clean JSON endpoints (`/api/state`, `/ws`) enabling future **Flutter / React Native mobile apps** or Home Assistant / MQTT integration.
+3. **PC Game / Video Screen Sync & Music Sync (`UDP` Stream Listener):**
+   - Lightweight NodeMCU `UDP` listener receives live `R, G, B` frames (`30–60 FPS`) over Wi-Fi from a small laptop companion script (or Prismatik/Hyperion) for:
+     - **Game & Movie Ambilight:** Rear RGB matches the dominant color of your laptop screen in real time.
+     - **System Audio Beat Sync:** Captures laptop music/game audio directly (no room microphone needed!).
+   - *(Note: Because the 4-pin `12V` strip is analog single-zone, the entire strip shows one unified ambient color at a time.)*
+4. **Auto Circadian Mode (Wi-Fi NTP Time Sync):**
+   - Syncs local time via Wi-Fi (`NTP`) and gradually shifts the front light warmer after evening hours (e.g., 7:00 PM) to reduce eye strain.
+5. **Eye-Care / Pomodoro Break Reminder:**
+   - Optional coding interval timer (e.g., 45–60 mins) that gives a subtle warm pulse reminder to rest your eyes.
+6. **OTA (Over-the-Air) Wireless Firmware Updates:**
+   - Flash firmware updates wirelessly from your laptop over Wi-Fi without opening the enclosure.
 
 ---
 
-## 4. Firmware Requirements & Architecture (`firmware/`)
+## 4. Phase 3 — Optional Modular Hardware Upgrades
 
-### Core Requirements (Phase 1 — Standalone Controller)
-1. **Responsive Encoder Decoding:**
-   - Interrupt-driven or fast-polled quadrature decoding on `D1` (`CLK`) and `D2` (`DT`) with software debouncing.
-   - Distinguish **Rotate** vs. **Press & Rotate** cleanly so pressing while turning does not trigger a false Single Click on release.
-2. **Button State Machine (`D3`):**
-   - Debounced detection for **Single Click**, **Double Click** (e.g., ~300–400 ms window), **Long Press** (`>= 2000 ms`), and **Hold + Rotate** suppression flag.
-3. **Smooth Transitions:**
-   - Soft fade-in / fade-out when toggling ON/OFF or switching presets.
-   - ESP8266 `analogWriteFreq(1000)` (`1 kHz` PWM) — optimal for clean, flicker-free dimming through the `ULN2803APG` Darlington driver without switching losses.
-4. **State Persistence:**
-   - Save last brightness, color temperature, and power states to `EEPROM` / `LittleFS` with wear-leveling (delayed write a few seconds after the last adjustment).
+1. **Addressable Per-LED Upgrade (`WS2812B` `5V` Strip):**
+   - If you later want multi-zone flowing rainbows or directional left/right screen Ambilight, swap the rear `12V` strip for a `5V WS2812B` strip powered from the `LM2596` `5.00V` rail (`2A–3A` capacity) using 1 GPIO data wire.
+2. **Ambient Light Auto-Dimming (`A0` Pin — BenQ Halo Style):**
+   - Add a `~Rs. 25` `LDR` Photoresistor + `10kΩ` resistor voltage divider on unused `A0` (`3V3 -> LDR -> A0 -> 10kΩ -> GND`).
+3. **Standalone Room Mic (`A0`) or Touch Sensor (`TTP223`):**
+   - Can be wired locally inside the light bar head later without modifying the 5-wire desk knob cable.
 
-### Optional Future Enhancements (Phase 2 — Smart Features)
-Because the controller is a `NodeMCU (ESP8266)`, Wi-Fi capabilities can be layered on later without hardware changes:
-- Lightweight local **Web UI** for mobile/desktop control
-- **MQTT / Home Assistant** integration
-- **OTA (Over-the-Air)** firmware updates so the enclosure never needs to be opened after assembly
+---
+
+## 5. Firmware Re-Flashing & USB Safety Note
+
+- **Via Wi-Fi (`OTA`):** Flash anytime while powered normally from the `HONOTO 12V 1.5A` adapter.
+- **Via Micro-USB Cable:** Unplug the **`12V` adapter** AND unplug the **`KY-040` 5-pin header** (since `DT` uses `RX/GPIO3`) before flashing over Micro-USB. After the initial flash, use Wi-Fi `OTA` for effortless updates.
