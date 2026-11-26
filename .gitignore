@@ -1,0 +1,21 @@
+# PlatformIO / Arduino build artifacts
+.pio/
+build/
+*.bin
+*.elf
+*.hex
+
+# Editor & IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Temporary / local notes
+*.tmp
+*.bak
