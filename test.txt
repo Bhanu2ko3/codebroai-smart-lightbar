@@ -1,7 +1,0 @@
-1	LM2596 Buck Converter (NodeMCU 5V වලට විතරයි) 
-2	D4184 (XY-MOS) MOSFET Module (Cool / Warm / RGB වලට)	3x	~Rs. 510
-3	KY-040 Rotary Encoder + Knob	1x	Rs. 200 – 230
-4	12V Warm White LED Strip (2835 slim)	1m	Rs. 150 – 250
-5	1N4007 Diodes (Cool strips series කරන්න — 1 spare)	2x	~Rs. 10 – 20
-6	DC Female Jack (5.5x2.1mm)	1x	Rs. 40 – 80
-7	Female-to-Female Jumper Wires / Thin Wire + Heat-Shrink	set	Rs. 100 – 150
