@@ -1,0 +1,16 @@
+🛒 Smart Light Bar — Hardware List
+
+1. LM2596 DC-DC Buck Converter                       - 1x = 260
+2. ULN2803APG DIP-18                                 - 2x =  80   -- ok
+3. 18-Pin DIP IC Socket                              - 1x =  20   
+4. Small Dot Board (5x7cm)                           - 1x =  90
+5. KY-040 Rotary Encoder Module + Knob Cap           - 1x = 275
+6. 12V Warm White (3000K) LED Strip                  - 1m = 200 
+7. DC Female Barrel Jack (5.5mm x 2.1mm )            - 1x =  30   -- ok
+8. Heat-Shrink Tubing  2mm                           - 1x =  40
+9. Heat-Shrink Tubing  8mm                           - 1x =  80
+10. Female Pin Header                                - 2x =  60
+11. JST XH Connector 5 Pin                           - 1x =  60
+12. JST XH Connector 6 Pin                           - 2x = 120
+13. JST XH Connector 2 Pin                           - 1x =  25
+14. JST XH Connector 3 Pin                           - 1x =  35

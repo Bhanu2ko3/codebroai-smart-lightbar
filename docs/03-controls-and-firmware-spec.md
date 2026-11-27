@@ -81,4 +81,6 @@ All features below run **100% in ESP8266 firmware** on the exact same circuit—
 ## 5. Firmware Re-Flashing & USB Safety Note
 
 - **Via Wi-Fi (`OTA`):** Flash anytime while powered normally from the `HONOTO 12V 1.5A` adapter.
-- **Via Micro-USB Cable:** Unplug the **`12V` adapter** AND unplug the **`KY-040` 5-pin header** (since `DT` uses `RX/GPIO3`) before flashing over Micro-USB. After the initial flash, use Wi-Fi `OTA` for effortless updates.
+- **Via Right-Side `Micro-USB` Cutout:** Unplug the **`12V` barrel jack (`DC-022`)** AND unplug the **`JST XH 5-Pin` Knob plug** (since `DT` uses `RX/GPIO3`) before flashing via the side `Micro-USB` cutout—no need to open the controller box. After the initial flash, use Wi-Fi `OTA` for effortless updates.
+
+*(Hardware Bring-Up Note: Your `NodeMCU CP2102` (`4MB` Flash, `MAC EC:64:C9:CD:D3:0C`) passed live PlatformIO diagnostic tests for `LittleFS`, Wi-Fi scanning, and GPIO `D0–D8`/`A0`.)*

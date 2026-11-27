@@ -1,41 +1,52 @@
 # Compact Shopping List (To-Buy Checklist)
 
-A streamlined, ultra-budget parts list (~**Rs. 870 – 1,340** total) tailored to your existing hardware (`HONOTO 12V 1.5A` adapter, `NodeMCU ESP8266`, `3x KM-5664LA-2A-SMT` cool white strips, and `1.5 ft` 4-pin `12V` RGB strip—**no stock RGB controller box needed**).
+Synced directly with your verified components and Duino.lk order list (`text.txt`). Total remaining order is around **Rs. 1,265** (plus local 5-color hookup wire and heat-flattened PVC for the DIY box).
 
 > [!TIP]
-> **Final Cost & Performance Optimization:**
-> 1. **Single `LM2596`** dedicated strictly to NodeMCU **`5.00V`** (`VIN`) for rock-solid Wi-Fi Web App & UDP Sync stability.
-> 2. **Single `ULN2803APG` IC** drives **all 5 PWM channels** (Cool White, Warm White, plus direct `R-`, `G-`, `B-` on your 4-pin RGB strip) with zero external resistors and zero extra remotes!
-> 3. **3x Cool White strips wired in series** (`~3.70V` per strip thanks to `ULN2803APG`'s `~0.9V` drop), eliminating the 2nd buck converter and diode.
+> **Modular Plug-and-Play Design:**
+> 1. **Zero direct soldering to NodeMCU or LM2596:** `Female Pin Headers (2 × 15-pin)` hold the NodeMCU, while **`JST XH 2-Pin / 3-Pin / 5-Pin / 6-Pin`** make the Buck Converter, Desk Knob cable, and Light Bar Head completely detachable!
+> 2. **DIY 5-Core Knob Cable:** Instead of hunting for an expensive pre-made 5-core cable, buy **`1m × 5 colors`** of thin circuit wire locally and slide them inside the **`8mm` heat-shrink tubing** for a clean single-cable finish.
+> 3. **DIY Controller Box:** Heat-flattened PVC pipe sheets glued/screwed to `~115 × 72 × 38 mm` (or 3D-printing `hardware/`) saves Rs. 390–640 over commercial ABS boxes.
 
 ---
 
-## Parts to Buy
-
-1. **`LM2596` DC-DC Buck Converter (x1)** — *~Rs. 250 – 290*
-   - Dedicated `5.00V` rail for **NodeMCU `VIN` only** (standard non-display version; precision brass trimpot).
-2. **`ULN2803APG` 8-Channel Darlington Driver IC — DIP-18 (x1)** — *~Rs. 70*
-   - **Must be `ULN2803` — do NOT buy `ULN2804` or 7-channel `ULN2003` (8 channels are needed so Cool uses 2, Warm uses 2, and R/G/B use 3 = 7 channels!).**
-3. **`18-Pin` DIP IC Socket (x1)** — *~Rs. 15*
-   - Solder the socket to the dot board and plug the `ULN2803APG` in afterward to prevent heat damage and allow easy replacement.
-4. **Small Dot Board / Perfboard (`5cm x 7cm` or `4cm x 6cm`) (x1)** — *~Rs. 65 – 100*
-   - Compact carrier for the `ULN2803APG` socket and wire junctions.
-5. **`KY-040` Rotary Encoder Module + Knob Cap (x1)** — *~Rs. 200 – 250*
-   - Single-knob desk controller (`5-pin` module — verify the shop includes the knob cap).
-6. **`12V` Warm White (`3000K`) SMD LED Strip (1m — use ~1 – 1.5 ft)** — *~Rs. 150 – 350*
-   - Ask for **`2835` (or `3528`) Non-Waterproof (`IP20`)** slim strip (no silicone coating). Cut only at marked scissor lines (`✂`).
-7. **DC Female Barrel Jack — Panel-Mount (`5.5mm x 2.1mm`) (x1)** — *~Rs. 40 – 130*
-   - Bring the `HONOTO 12V 1.5A` adapter plug to test-fit at the shop.
-8. **Thin Hookup / Jumper Wires + Heat-Shrink Tubing** — *~Rs. 80 – 150*
-   - Clean internal wiring and compact joint insulation inside the mount.
-9. **5-Core Thin Cable (`1.5m – 2m`) (x1)** — *Rs. 0 if salvaged, ~Rs. 100 – 250 if bought*
-   - Connects the desk `KY-040` knob to the controller box *(reuse scrap Cat5/Cat6 network cable or a 5-wire mouse/peripheral cable if available at home)*.
-
----
-
-## Already Owned (Do Not Buy)
+## 1. Already Owned (Confirmed — Do Not Buy)
 
 - `HONOTO ADS-26FSG-12` **`12V 1.5A`** DC Adapter *(use this one — **do NOT** use the `14.4V 1.0A` DSS adapter)*
 - `3x` Cool White LED Strips (`KM-5664LA-2A-SMT`) + Diffusers *(4th kept as spare)*
 - `NodeMCU` (`ESP8266` / `CP2102`)
-- `12V` 4-Pin Analog RGB Strip (`~1.5 ft` — **leave the stock RGB controller box & remote out; connect `+12V, R-, G-, B-` straight to the build!**)
+- `12V` 4-Pin Analog RGB Strip (`~1.5 ft` — **leave the stock RGB controller box & remote out**)
+- `Toshiba ULN2803APG` DIP-18 IC (`2x` owned — Rs. 80)
+- `DC-022` Panel-Mount Female Barrel Jack (`5.5mm × 2.1mm`) (`1x` owned — Rs. 30)
+
+---
+
+## 2. Online Cart (`Duino.lk` — Synced to `text.txt`)
+
+| # | Item | Qty | Est. Price (LKR) | Notes |
+| :---: | :--- | :---: | :---: | :--- |
+| 1 | **`LM2596` DC-DC Step-Down Buck Converter** | 1 | 260 | Dedicated `5.00V` rail for NodeMCU `VIN` ONLY |
+| 2 | **`18-Pin` DIL DIP IC Socket** | 1 | 20 | Protects `ULN2803APG` from soldering heat |
+| 3 | **Green Dot Board (`5 × 7 cm`, single-sided)** | 1 | 90 | Holds `ULN2803APG` socket + `NodeMCU` headers + `JST` jacks |
+| 4 | **Female Pin Header `2.54mm 1×40` Strip** | 2 | 60 *(30×2)* | Cut into two `15-pin` rows so NodeMCU unplugs cleanly |
+| 5 | **`JST XH` Connector `2-Pin` (`1 Set`)** | 1 | 25 | Detachable **`5.00V OUT`** cable (`LM2596` -> Dot Board) |
+| 6 | **`JST XH` Connector `3-Pin` (`1 Set`)** | 1 | 35 | Detachable **`12V IN`** cable (Dot Board -> `LM2596`) |
+| 7 | **`JST XH` Connector `5-Pin` (`1 Set`)** | 1 | 60 | Detachable Desk Knob jack on bottom controller box wall |
+| 8 | **`JST XH` Connector `6-Pin` (`1 Set`)** | 2 | 120 *(60×2)* | Light Bar Head jack on top box wall (`+ 1` spare set) |
+| 9 | **Heat-Shrink Tubing `2mm`** | 1m | 40 | Insulates exposed solder joints on strip & knob pins |
+| 10 | **Heat-Shrink Tubing `8mm`** | 1m | 80 | Sleeves 5 knob wires cleanly into one flex cable |
+| 11 | **`KY-040` Rotary Encoder Module + Knob Cap** | 1 | 275 | **Required** for rotate dimming + press-rotate CCT (regular switch won't dim) |
+| 12 | **`12V` Warm White (`3000K`) LED Strip** | 1m | 200 | **MUST be `12V DC` cuttable strip — NOT `230V AC` mains strip!** |
+
+> **Online Cart Subtotal (12 items above):** **~Rs. 1,265** *(if `KY-040` or `12V` Warm White strip is out of stock online, pick those up locally at a Kandy electronics shop along with the LED strip to save shipping).*
+
+---
+
+## 3. Local Hardware / Electronics Shop Extras
+
+1. **Circuit / Hookup Wire (`~1m × 5 distinct colors`):** *~Rs. 150 – 250*
+   - Used inside the **`8mm` heat-shrink** for the `5-wire` Desk Knob cable, plus short internal dot-board jumper runs.
+2. **Optional Soldering Flux Paste (`1 small tin`):** *~Rs. 100 – 150*
+   - Not mandatory if your solder wire is already rosin-core, but makes soldering tiny LED copper pads and dot-board pins twice as clean and fast.
+3. **DIY Box Material (`PVC` Pipe + Superglue + `4x` Small Screws):** *Rs. 0 – 100*
+   - Flatten a section of `PVC` pipe over low heat/iron into flat sheets and cut/glue to **`~115 × 72 × 38 mm`**.
