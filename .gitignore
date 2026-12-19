@@ -20,6 +20,12 @@ Thumbs.db
 secrets.h
 **/secrets.h
 
+# Python virtual environments
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+
 # Temporary / local notes
 *.tmp
 *.bak

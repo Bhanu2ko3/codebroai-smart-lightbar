@@ -2,8 +2,14 @@
 #include "config.h"
 #include "state.h"
 #include <Adafruit_NeoPixel.h>
+#include <WiFiUdp.h>
 
 static Adafruit_NeoPixel strip(MAX_LEDS, RGB_PIN, NEO_GRB + NEO_KHZ800);
+static WiFiUDP udp;
+static bool udpStarted = false;
+static bool udpActive = false;
+static unsigned long lastUdpPacket = 0;
+static uint8_t udpPacketBuf[3 + (MAX_LEDS * 3)];
 
 static float curWhite = 0.0f;
 static float curRgb = 0.0f;
@@ -79,6 +85,53 @@ void clearUnusedLeds(uint16_t oldCount, uint16_t newCount) {
 void triggerPomodoroAlert() {
   alertPulsesLeft = 6; // 3 ON/OFF flashes
   alertStepTime = millis();
+}
+
+void initUdpSync() {
+  if (!udpStarted) {
+    udp.begin(UDP_SYNC_PORT);
+    udpStarted = true;
+  }
+}
+
+bool isUdpSyncActive() {
+  return udpActive;
+}
+
+static void handleUdpSync() {
+  if (!udpStarted) return;
+  int packetSize = udp.parsePacket();
+  if (packetSize <= 0) {
+    if (udpActive && (millis() - lastUdpPacket > UDP_TIMEOUT_MS)) {
+      udpActive = false;
+      forceRgbRender = true;
+    }
+    return;
+  }
+
+  int len = udp.read(udpPacketBuf, sizeof(udpPacketBuf));
+  // Protocol: 'C', 'B', 0x01, followed by N * (R, G, B)
+  if (len >= 6 && udpPacketBuf[0] == 'C' && udpPacketBuf[1] == 'B' && udpPacketBuf[2] == 0x01) {
+    udpActive = true;
+    lastUdpPacket = millis();
+
+    if (!cfg.powerOn || cfg.rgbBright == 0) {
+      strip.clear();
+      strip.show();
+      return;
+    }
+
+    uint16_t maxLedsInPacket = (len - 3) / 3;
+    uint16_t count = min(cfg.numLeds, maxLedsInPacket);
+    for (uint16_t i = 0; i < count; i++) {
+      uint16_t idx = 3 + (i * 3);
+      strip.setPixelColor(i, scaledColor(udpPacketBuf[idx], udpPacketBuf[idx + 1], udpPacketBuf[idx + 2], cfg.rgbBright));
+    }
+    for (uint16_t i = count; i < cfg.numLeds; i++) {
+      strip.setPixelColor(i, 0);
+    }
+    strip.show();
+  }
 }
 
 static void handleFading() {
@@ -295,6 +348,8 @@ static void renderRGB() {
 void updateLighting() {
   unsigned long now = millis();
 
+  handleUdpSync();
+
   // Check Pomodoro Eye-Care Timer
   if (pomodoroMins > 0 && (now - pomodoroStart >= (unsigned long)pomodoroMins * 60000UL)) {
     pomodoroStart = now;
@@ -305,6 +360,8 @@ void updateLighting() {
     lastFrameTime = now;
     animPhase += (cfg.effectSpeed / 50.0f);
     handleFading();
-    renderRGB();
+    if (!udpActive) {
+      renderRGB();
+    }
   }
 }

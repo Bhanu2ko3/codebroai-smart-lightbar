@@ -2,7 +2,7 @@
 #include <Arduino.h>
 
 // Firmware version (shown in Web UI & API)
-#define FW_VERSION      "2.0.0"
+#define FW_VERSION      "2.1.0"
 
 // ESP32 DevKitV1 Hardware Pin Mapping
 #define KNOB_CLK        21  // D21 (GPIO 21)
@@ -34,3 +34,7 @@
 #define AP_SSID         "SmartLightBar"
 #define AP_PASS         "12345678"
 #define MDNS_HOST       "lightbar"
+
+// Phase 2: Real-Time UDP Screen / Audio Sync
+#define UDP_SYNC_PORT   21324
+#define UDP_TIMEOUT_MS  2500

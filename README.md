@@ -99,7 +99,10 @@ codebro-smart-lightbar/
 - [x] Flash and verify [light-bar/light-bar.ino](light-bar/light-bar.ino) (`Monitor LightBar Pro` Web UI, 8 RGB patterns, OTA, EEPROM)
 - [x] Fix cold-boot flicker (`GPIO 5` pull-down resistor) and complete 2-hour burn-in test
 - [x] Move Wi-Fi credentials to gitignored `light-bar/secrets.h`
-- [ ] *Future upgrade:* Swap front LEDs to `12V COB CCT` Dual-White (`GPIO 17` already wired in firmware!)
+- [x] **Phase 1 (`v2.0.0`):** Modular ESP32 architecture, **16 `WS2812B` patterns**, Quick Scene Presets, & Pomodoro Eye-Care Timer
+- [x] **Phase 2 (`v2.1.0`):** Real-time **Movie / Game Screen Ambilight** (`UDP` + Wayland PipeWire `screen_sync.py`)
+- [x] **Phase 3:** Real-time **Music & System Audio Beat Sync** (`companion/audio_sync.py` — `spectrum`, `bass`, `fire`)
+- [ ] *Future hardware upgrade:* Swap front LEDs to `12V COB CCT` Dual-White (`GPIO 17` already wired in firmware!)
 - [ ] *Future upgrade:* Add wireless `nRF52840` BLE knob pod
 
 ---

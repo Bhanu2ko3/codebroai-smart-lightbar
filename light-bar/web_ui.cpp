@@ -65,7 +65,7 @@ static const char INDEX_HTML[] PROGMEM = R"rawliteral(
   <div class="card">
     <div class="title"><span>Backlight RGB Brightness</span><span id="rVal">0%</span></div>
     <input type="range" id="rSlider" min="0" max="165" oninput="upd('rb', this.value)">
-    <div class="title" style="margin-top:14px;"><span>Ambient Patterns (16 Modes)</span></div>
+    <div class="title" style="margin-top:14px;"><span>Ambient Patterns (16 Modes)</span><span id="syncBadge" style="color:#10b981; font-weight:600;"></span></div>
     <div class="grid" id="fxGrid">
       <button class="btn" onclick="setFx(0)">Bias White</button>
       <button class="btn" onclick="setFx(1)">Solid Color</button>
@@ -140,6 +140,7 @@ function syncUI() {
   [0,1,2].forEach(i=> document.getElementById('km'+i).className = i===st.km ? 'btn active' : 'btn');
   [0,25,45].forEach(m=> document.getElementById('pm'+m).className = m===st.pm ? 'btn active' : 'btn');
   document.getElementById('pmVal').textContent = st.pm ? st.pm + ' min' : 'Off';
+  document.getElementById('syncBadge').textContent = st.sy ? '● UDP SYNC LIVE' : '';
 }
 function fetchState(){ fetch('/state').then(r=>r.json()).then(d=>{ st=d; syncUI(); }); }
 function togglePwr(){ upd('p', st.p ? 0 : 1); }
@@ -161,6 +162,7 @@ setInterval(fetchState, 5000);
 void setupWebServer() {
   MDNS.begin(MDNS_HOST);
   httpUpdater.setup(&server);
+  initUdpSync();
 
   server.on("/", []() { server.send_P(200, "text/html", INDEX_HTML); });
 
@@ -177,7 +179,8 @@ void setupWebServer() {
     json += "\"r2\":" + String(cfg.r2) + ",\"g2\":" + String(cfg.g2) + ",\"b2\":" + String(cfg.b2) + ",";
     json += "\"sp\":" + String(cfg.effectSpeed) + ",";
     json += "\"nl\":" + String(cfg.numLeds) + ",";
-    json += "\"pm\":" + String(pomodoroMins);
+    json += "\"pm\":" + String(pomodoroMins) + ",";
+    json += "\"sy\":" + String(isUdpSyncActive() ? 1 : 0);
     json += "}";
     server.send(200, "application/json", json);
   });
