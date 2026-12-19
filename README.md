@@ -40,6 +40,7 @@ A completed, commercial-grade **60cm Smart Monitor / Laptop Light Bar** powered 
 | [03 — Controls & Firmware Spec](docs/03-controls-and-firmware-spec.md) | Exact implemented firmware behavior matching `light-bar/light-bar.ino`, Web UI API, and knob gestures. |
 | [04 — Future Wireless Knob Upgrade](docs/04-future-wireless-knob-upgrade.md) | Optional `nRF52840` BLE rechargeable desk knob upgrade roadmap (now that `ESP32` is already installed!). |
 | [05 — Web App & Cloud Plan](docs/05-web-app-and-cloud-plan.md) | Optional cloud MQTT/WSS studio and PC UDP Ambilight sync plan. |
+| [06 — LED Patterns & Smart Features](docs/06-led-patterns-and-smart-features.md) | Complete catalog of 25+ `WS2812B` patterns, Movie Ambilight, Music Sync, and smart features. |
 | [Shopping List (Legacy Reference)](docs/shopping-list.md) | Reference shopping list updated with final completed build notes. |
 | [3D-Printable Hardware Models](hardware/README.md) | Optional `.STL` prototypes for future 3D-printed versions. |
 
@@ -76,6 +77,7 @@ codebro-smart-lightbar/
 │   ├── 03-controls-and-firmware-spec.md
 │   ├── 04-future-wireless-knob-upgrade.md
 │   ├── 05-web-app-and-cloud-plan.md
+│   ├── 06-led-patterns-and-smart-features.md
 │   └── shopping-list.md
 ├── hardware/                                  # Optional 3D-printable .STL prototypes
 └── resources/
