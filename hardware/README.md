@@ -1,5 +1,8 @@
 # 3D-Printable Hardware Models (`hardware/`)
 
+> [!NOTE]
+> **Optional Prototype Archive:** The completed physical build uses **60cm matte-black L-step aluminum LED profiles** and a **`1/2"` PVC arm / controller box / knob pod** (see [Project Build Log](../docs/diy_smart_monitor_light_bar_project_log.md)). The `.STL` models below remain available as optional 3D-printable prototypes for future iterations.
+
 All `.STL` files in this folder are **watertight, manifold prototypes** sized to fit standard `220 × 220 mm` 3D printer beds (no part exceeds `210 mm`). You can import them directly into **Tinkercad**, **Onshape**, or your slicer (`Cura` / `PrusaSlicer` / `Bambu Studio`) for inspection and batch printing.
 
 ---
@@ -11,7 +14,7 @@ All `.STL` files in this folder are **watertight, manifold prototypes** sized to
 | [lightbar_wing_left.stl](lightbar_wing_left.stl) | `210.0 × 44.0 × 27.5` | 1 | Left half of the asymmetric glare-free light bar (`~35°` front `26mm` white LED bay + `45°` rear `12mm` RGB pocket) |
 | [lightbar_wing_right.stl](lightbar_wing_right.stl) | `210.0 × 44.0 × 27.5` | 1 | Right half (`420 mm` total bar span when joined) |
 | [lightbar_center_joiner.stl](lightbar_center_joiner.stl) | `64.0 × 50.0 × 13.5` | 1 | Center saddle coupler locking both wings together with a rear wire pass-through slot |
-| [controller_box_body.stl](controller_box_body.stl) | `112.0 × 68.0 × 36.0` | 1 | Houses `NodeMCU` (in `2×15` headers), `LM2596`, and `ULN2803APG` `5×7cm` dot board (`106 × 62 × 30 mm` inner cavity). Note: If printing for the updated [Controller Box Layout](../resources/controller-box-layout.png) (`~115 × 72 × 38 mm`), resize/adjust cutouts in Tinkercad for `JST 6-Pin` (top), `DC-022` + `JST 5-Pin` (bottom), and right-wall `Micro-USB`. |
+| [controller_box_body.stl](controller_box_body.stl) | `112.0 × 68.0 × 36.0` | 1 | Houses `ESP32` / `ULN2803APG` `5×7cm` dot board and `LM2596` (`106 × 62 × 30 mm` inner cavity). Resize/adjust cutouts in Tinkercad if needed for your `JST` and `DC-022` layout. |
 | [controller_box_lid.stl](controller_box_lid.stl) | `112.0 × 68.0 × 6.0` | 1 | Snap-aligning top lid with 6 cooling vent slots |
 | [knob_base.stl](knob_base.stl) | `54.0 × 54.0 × 20.0` | 1 | Weighted desk knob pod base (`7.2 mm` top `KY-040` mounting hole + rear cable notch) |
 | [knob_cap.stl](knob_cap.stl) | `54.0 × 54.0 × 16.0` | 1 | Xiaomi-style chamfered rotary dial cap (`6.2 mm` center shaft bore) |

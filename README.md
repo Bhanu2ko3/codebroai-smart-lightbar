@@ -1,32 +1,32 @@
-# DIY Smart Monitor Light Bar
+# CodeBro LightBar Pro — DIY Smart Monitor Light Bar (60cm)
 
-A clean, low-cost **Smart Monitor / Laptop Light Bar** built with salvaged LED strips, a `12V` warm white strip, a **directly PWM-controlled `12V` RGB backlight**, and a **NodeMCU (ESP8266)** controller—operated from the desk using a **single rotary encoder knob** and a **Wi-Fi Web App**.
+A completed, commercial-grade **60cm Smart Monitor / Laptop Light Bar** powered by an **ESP32 DevKitV1**, a **KY-1230 12V 3A** power supply, a **3-series Cool White task light** (ready for future `12V COB CCT` dual-white upgrade), and a **60-LED `WS2812B` addressable RGB backlight**—controlled via a **matte-black PVC rotary knob pod** on the desk and the built-in **Monitor LightBar Pro** Wi-Fi Web App (`http://lightbar.local`).
 
-Inspired by commercial monitor light bars (such as the Xiaomi Mi Computer Monitor Light Bar and BenQ ScreenBar Halo), this design mounts on a **desk-mounted articulated arm** above a laptop/monitor setup, keeps all power and controller electronics inside a compact **plug-and-play controller box**, and leaves only a minimal rotary knob on the desk.
-
-![Concept Render](resources/prototype.jpeg)
+![Final Desk Setup](resources/final-desk-setup.jpg)
 
 ---
 
-## Key Features
+## Key Features (Completed Build)
 
-- **5-Channel Direct PWM Lighting System (Single `ULN2803APG` IC)**
-  - **Cool White (~6500K):** 3x salvaged `~3.8V` high-brightness LED strips wired in series (`~3.70V` each).
-  - **Warm White (3000K):** `12V DC` SMD LED strip mounted between the cool strips for stepless color temperature mixing (`3000K – 6500K`).
-  - **Direct Rear RGB Backlight:** `1.5 ft` 4-pin `12V` RGB strip (`R`, `G`, `B`) driven directly by NodeMCU PWM—**no stock RGB controller box or IR remote needed!** Supports 16M colors, 7+ lighting effects, Wi-Fi Web App control, and PC audio/screen sync (`UDP`).
-- **Modular Plug-and-Play Controller Box (`JST XH` + Headers)**
-  - **Zero soldered wires on NodeMCU or LM2596:** NodeMCU sits in removable `2 × 15-pin` female headers on a `5 × 7 cm` dot board, and `LM2596` links via detachable **`JST XH 3-Pin`** (`12V`) and **`JST XH 2-Pin`** (`5.00V`) connectors for safe, isolated calibration.
-  - **Clean Cable Routing:** **`JST XH 6-Pin`** (to Light Bar Head) exits the top wall directly above the `ULN2803APG`, **`DC-022`** (`12V` in) + **`JST XH 5-Pin`** (to Desk Knob) exit together on the opposite desk-facing bottom wall, and **`Micro-USB`** aligns with a right-side flashing cutout.
-- **Single-Knob All-in-One Desk Control (`KY-040`)**
-  - **Single Click:** Main light ON / OFF
-  - **Double Click:** Cycle white presets (Cool White -> Warm White -> Natural Daylight)
-  - **Triple Click:** Cycle rear RGB modes (or favorite scene shortcut)
-  - **Rotate:** Smooth brightness dimming (`0% – 100%`) with velocity acceleration
-  - **Press & Rotate:** Smooth color temperature tuning (Cool <-> Warm)
-  - **Long Press (2s):** Toggle rear RGB backlight ON / OFF
-- **Scalable Wi-Fi Backend & Future Upgrades**
-  - Built-in **Web App** (`http://lightbar.local`), optional **Cloud Web Studio** (`MQTT` over `WSS`), JSON REST/WebSocket API, and fast **UDP Sync** for PC game/movie Ambilight & music beat reactive modes.
-  - Supports **OTA wireless firmware updates** and optional future upgrades such as a `5V WS2812B` addressable strip, `A0` `LDR` ambient light sensor, or **BLE Wireless Knob** (`ESP32` + `nRF52840`).
+- **Dual-Zone 60cm L-Step Aluminum Light Bar**
+  - **Front Task Light (Cool White):** 3x salvaged `KM-5664LA-2A-SMT` LED strips wired in **3-series** (`~3.7V–4.0V` each via `ULN2803APG`), housed in a matte-black aluminum profile with a `2cm` glare-cutoff hood so light lands cleanly on the keyboard and desk with zero screen glare. *(Hardware-ready on `GPIO 17` for future `12V COB CCT` Dual-White upgrade.)*
+  - **Back Ambient RGB (`WS2812B`):** 60-LED `5V` addressable RGB strip behind a black light-baffle strip, creating smooth wall bias lighting and animated gradients.
+- **ESP32 DevKitV1 + `ULN2803APG` Hardware Controller**
+  - `1000Hz` **12-bit Hardware LEDC PWM** (`0 – 4095`) with quadratic gamma curve and smooth exponential fading.
+  - Cold-boot flicker eliminated with a `470Ω – 10kΩ` pull-down resistor on `GPIO 5` (`D5`) → `GND`.
+  - `rgbBright` capped at `165 / 255` (~65%) and `WiFi.setTxPower(WIFI_POWER_11dBm)` for rock-solid thermal & power stability on the `LM2596` `5.00V` rail.
+  - **2-hour burn-in tested** with stable temperatures across the aluminum profile, controller box, and `KY-1230` `12V 3A` PSU.
+- **Minimal Desk Rotary Knob (`KY-040` in Matte-Black PVC Pod)**
+  - Interrupt-driven quadrature encoder (`IRAM_ATTR` + state table) for jitter-free dimming.
+  - **Rotate:** Adjust brightness (`±10` steps) for active target (`Front`, `Back RGB`, or `Both`).
+  - **Single Click:** Turn ON (if OFF) or cycle Knob Dial Target (`Front` → `Back RGB` → `Both`).
+  - **Double Click:** Cycle through all **8 `WS2812B` ambient patterns**.
+  - **Long Press (`> 700ms`):** Toggle Light Bar Power ON / OFF.
+- **Built-in "Monitor LightBar Pro" Web App & OTA**
+  - Hosted directly on the ESP32 (`http://lightbar.local` with `SmartLightBar` AP fallback after 10s).
+  - Features **8 Ambient Patterns** (*Bias White, Solid Color, Dual Gradient, Breathing, Rainbow Flow, Meteor Comet, Warm Fire, Ocean Wave*), dual color pickers, speed slider, configurable LED count (`1–150`), debounced `EEPROM` persistence, and **wireless OTA firmware updates** (`/update`).
+
+![Monitor LightBar Pro Web UI](resources/web-ui-pro.jpg)
 
 ---
 
@@ -34,13 +34,28 @@ Inspired by commercial monitor light bars (such as the Xiaomi Mi Computer Monito
 
 | Document | Description |
 | :--- | :--- |
-| [01 — Architecture & BOM](docs/01-architecture-and-bom.md) | System architecture, 5-channel Direct RGB design, modular box design, and updated BOM. |
-| [02 — Wiring & Assembly](docs/02-wiring-and-assembly.md) | Final schematic (`circuit-diagram-v2.png`), optimal box layout (`controller-box-layout.png`), `JST XH` pinouts, and bring-up checklist. |
-| [03 — Controls & Firmware Spec](docs/03-controls-and-firmware-spec.md) | Single-knob UX, 7+ RGB modes, PC Audio/Screen UDP sync, Web App API, and future `WS2812B` roadmap. |
-| [04 — Future Wireless Knob Upgrade](docs/04-future-wireless-knob-upgrade.md) | Optional `ESP32` + `Pro Micro nRF52840` BLE rechargeable desk knob upgrade plan. |
-| [05 — Web App & Cloud Plan](docs/05-web-app-and-cloud-plan.md) | Deployable Web Studio, HiveMQ MQTT/WSS pairing, dynamic knob remapping, and JSON API spec. |
-| [Compact Shopping List](docs/shopping-list.md) | Shop-ready checklist synced to final Duino.lk cart, owned hardware, and local wire notes. |
-| [3D-Printable Hardware Models](hardware/README.md) | Watertight `.STL` models for the light bar wings, joiner, controller box, and desk knob pod. |
+| [Project Build Log](docs/diy_smart_monitor_light_bar_project_log.md) | Complete end-to-end build journal, troubleshooting (cold boot, Xray VPN), mechanical build, and valuation. |
+| [01 — Architecture & BOM](docs/01-architecture-and-bom.md) | Final ESP32 system architecture, `KY-1230 12V 3A` power rails, and final BOM. |
+| [02 — Wiring & Assembly](docs/02-wiring-and-assembly.md) | Final ESP32 schematic (`circuit-diagram-esp32.png`), exact pinouts, `JST XH` notes, and safety rules. |
+| [03 — Controls & Firmware Spec](docs/03-controls-and-firmware-spec.md) | Exact implemented firmware behavior matching `light-bar/light-bar.ino`, Web UI API, and knob gestures. |
+| [04 — Future Wireless Knob Upgrade](docs/04-future-wireless-knob-upgrade.md) | Optional `nRF52840` BLE rechargeable desk knob upgrade roadmap (now that `ESP32` is already installed!). |
+| [05 — Web App & Cloud Plan](docs/05-web-app-and-cloud-plan.md) | Optional cloud MQTT/WSS studio and PC UDP Ambilight sync plan. |
+| [Shopping List (Legacy Reference)](docs/shopping-list.md) | Reference shopping list updated with final completed build notes. |
+| [3D-Printable Hardware Models](hardware/README.md) | Optional `.STL` prototypes for future 3D-printed versions. |
+
+---
+
+## Quick Start (Flashing Firmware)
+
+1. Copy the Wi-Fi secrets template and add your network credentials (`secrets.h` is ignored by Git):
+   ```bash
+   cp light-bar/secrets.example.h light-bar/secrets.h
+   ```
+2. Open [light-bar/light-bar.ino](light-bar/light-bar.ino) in **Arduino IDE** with the **ESP32** board package (`ESP32 Dev Module` / `DOIT ESP32 DEVKIT V1`) and the `Adafruit_NeoPixel` library installed.
+3. Flash via USB for the first time. Subsequent updates can be flashed wirelessly at `http://lightbar.local/update` (or the ESP32's IP address).
+
+> [!TIP]
+> If you use a VPN (such as Xray / v2rayN / Nekoray), enable **Bypass LAN** (`geoip:private -> Direct`) so `http://lightbar.local` and the ESP32 IP remain reachable.
 
 ---
 
@@ -48,40 +63,45 @@ Inspired by commercial monitor light bars (such as the Xiaomi Mi Computer Monito
 
 ```text
 codebro-smart-lightbar/
-├── README.md                              # Project overview and navigation
-├── .gitignore                             # Ignore build artifacts, IDE/OS files
-├── docs/                                  # Design, hardware, and firmware specs
+├── README.md                                  # Project overview & gallery
+├── .gitignore                                 # Ignores secrets.h, build artifacts, OS/IDE files
+├── light-bar/
+│   ├── light-bar.ino                          # Completed ESP32 DevKitV1 firmware + Web UI + OTA
+│   ├── secrets.example.h                      # Committed Wi-Fi credentials template
+│   └── secrets.h                              # Local Wi-Fi credentials (gitignored)
+├── docs/
+│   ├── diy_smart_monitor_light_bar_project_log.md
 │   ├── 01-architecture-and-bom.md
 │   ├── 02-wiring-and-assembly.md
 │   ├── 03-controls-and-firmware-spec.md
 │   ├── 04-future-wireless-knob-upgrade.md
 │   ├── 05-web-app-and-cloud-plan.md
 │   └── shopping-list.md
-├── firmware/                              # (Planned) ESP8266 Arduino / PlatformIO source
-├── web/                                   # (Planned) Deployable React/Vite Web Studio
-├── hardware/                              # 3D-printable .STL prototypes + print guide
-│   ├── README.md
-│   ├── lightbar_wing_left.stl
-│   ├── lightbar_wing_right.stl
-│   ├── lightbar_center_joiner.stl
-│   ├── controller_box_body.stl
-│   ├── controller_box_lid.stl
-│   ├── knob_base.stl
-│   └── knob_cap.stl
-└── resources/                             # Renders, verified schematics, box layout, hardware photos
-    ├── circuit-diagram-v2.png
-    └── controller-box-layout.png
+├── hardware/                                  # Optional 3D-printable .STL prototypes
+└── resources/
+    ├── final-desk-setup.jpg                   # Completed desk build photo
+    ├── web-ui-pro.jpg                         # Monitor LightBar Pro Web UI screenshot
+    ├── controller-box-finished.jpg            # Matte-black DIY controller box
+    ├── power-supply-ky1230.jpg                # KY-1230 DC 12V 3A power supply
+    ├── circuit-diagram-esp32.png              # Final ESP32 wiring schematic
+    └── dotboard-xray-master.png             # Pixel-exact ESP32 dot-board X-Ray wiring guide
 ```
 
 ---
 
-## Project Roadmap
+## Project Status
 
-- [x] Finalize hardware architecture, Direct RGB topology, single-knob UX, and BOM
-- [x] Generate verified wiring schematic (`circuit-diagram-v2.png`) and modular box/PCB layout (`controller-box-layout.png`)
-- [x] Verify NodeMCU hardware (`CP2102`, `4MB` Flash, `LittleFS`, Wi-Fi scan, and GPIO/PWM pins) and acquire `ULN2803APG` + `DC-022` jack
-- [x] Generate watertight 3D-printable `.STL` prototypes (`hardware/`)
-- [ ] Order/procure remaining cart components (`LM2596`, `12V` Warm White strip, `KY-040`, `5×7 cm` dot board, `JST XH` connectors, headers, heat-shrink, 5-color wire)
-- [ ] Build DIY PVC or 3D-printed controller box, solder dot board, calibrate `LM2596` (`5.00V`), and bench-test all 5 PWM channels
-- [ ] Write and flash ESP8266 firmware + Web UI (`firmware/`, `web/`)
-- [ ] Final assembly, calibration, and PC Audio/Ambilight companion sync
+- [x] Complete **ESP32 DevKitV1** hardware build with `ULN2803APG`, `LM2596`, and `KY-1230 12V 3A` PSU
+- [x] Fabricate `60cm` L-step dual aluminum profile with glare-cutoff hood, RGB baffle, and matte-black `1/2"` PVC arm
+- [x] Build matte-black controller box (`JST` modular connectors) & PVC desk knob pod
+- [x] Flash and verify [light-bar/light-bar.ino](light-bar/light-bar.ino) (`Monitor LightBar Pro` Web UI, 8 RGB patterns, OTA, EEPROM)
+- [x] Fix cold-boot flicker (`GPIO 5` pull-down resistor) and complete 2-hour burn-in test
+- [x] Move Wi-Fi credentials to gitignored `light-bar/secrets.h`
+- [ ] *Future upgrade:* Swap front LEDs to `12V COB CCT` Dual-White (`GPIO 17` already wired in firmware!)
+- [ ] *Future upgrade:* Add wireless `nRF52840` BLE knob pod
+
+---
+
+## License
+
+This project is open-source under the [MIT License](LICENSE).

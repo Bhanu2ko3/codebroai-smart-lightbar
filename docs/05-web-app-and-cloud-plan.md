@@ -1,5 +1,8 @@
 # 05 — Web App, Device Pairing & Cloud Architecture Plan
 
+> [!NOTE]
+> **Status:** Layer 1 (**Built-In Local Web UI** — `Monitor LightBar Pro` at `http://lightbar.local` with 8 `WS2812B` patterns, dual color pickers, OTA `/update`, and `EEPROM` persistence) is **already implemented and running on the `ESP32 DevKitV1`** in [light-bar/light-bar.ino](../light-bar/light-bar.ino). Layers 2 (Public Cloud MQTT/WSS Studio) and 3 (PC UDP Ambilight/Audio Sync) below are optional future expansions.
+
 ## 1. Vision & Deployment Goal
 
 Build a modern, sleek **Smart Light Bar Web Studio** (`web/`) that can be **deployed publicly online** (e.g., on Vercel, Netlify, or GitHub Pages) so you—or anyone building this open-source project—can open the web app from any phone or computer, pair their light bar over Wi-Fi, and customize every lighting effect, scene, schedule, and knob gesture without reflashing firmware.

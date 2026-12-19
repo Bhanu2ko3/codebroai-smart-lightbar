@@ -1,155 +1,97 @@
-# 02 — Wiring, Pinout & Assembly Guide
+# 02 — Wiring, Pinout & Assembly Guide (Final ESP32 Build)
 
-## 1. Schematic & System Block Diagram
+## 1. Final ESP32 Wiring Schematic
 
-![Final Wiring Schematic (Direct RGB)](../resources/circuit-diagram-v2.png)
+![Final ESP32 Wiring Schematic](../resources/circuit-diagram-esp32.png)
+
+*(See also the pixel-exact ESP32 dot-board wiring guide at [dotboard-xray-master.png](../resources/dotboard-xray-master.png).)*
 
 ```mermaid
 flowchart LR
-    PSU["HONOTO 12V 1.5A Adapter (DC-022)"] -->|"12V via JST 3-Pin"| BUCK["LM2596 Buck (Set 5.00V)"]
-    PSU -->|"12V (+)"| COOL_P["Cool White x3 in Series (+)"]
-    PSU -->|"12V (+)"| WARM_P["Warm White Strip (+)"]
-    PSU -->|"12V (+)"| RGB_P["4-Pin 12V RGB Strip (+12V)"]
+    PSU["KY-1230 12V 3A Adapter (DC-022)"] -->|"+12V"| BUCK["LM2596 Buck (Set 5.00V)"]
+    PSU -->|"+12V Common"| COOL_P["Cool White x3 Series (+)"]
+    PSU -->|"+12V (Future)"| WARM_P["12V COB CCT Warm (+)"]
+    PSU -->|"+12V"| ULN_COM["ULN2803 Pin 10 (COM)"]
 
-    BUCK -->|"5.00V via JST 2-Pin -> VIN"| MCU["NodeMCU ESP8266 (2x15 Headers)"]
+    BUCK -->|"5.00V"| ESP["ESP32 DevKitV1 (VIN)"]
+    BUCK -->|"5.00V + 470uF Cap"| RGB["WS2812B 5V (60 LEDs)"]
 
-    KNOB["Desk KY-040 Knob (JST 5-Pin)"] <-->|"D2, RX, D3, 3V3, GND"| MCU
+    KNOB["KY-040 Desk Knob Pod (JST 5-Pin)"] <-->|"D21, D19, D18, 3V3, GND"| ESP
 
-    MCU -->|"D5 (GPIO14)"| ULN_C["ULN2803APG (IN 1+2 / OUT 1+2)"]
-    MCU -->|"D6 (GPIO12)"| ULN_W["ULN2803APG (IN 3+4 / OUT 3+4)"]
-    MCU -->|"D7 (GPIO13)"| ULN_R["ULN2803APG (IN5 / OUT5)"]
-    MCU -->|"D8 (GPIO15)"| ULN_G["ULN2803APG (IN6 / OUT6)"]
-    MCU -->|"D1 (GPIO5)"| ULN_B["ULN2803APG (IN7 / OUT7)"]
+    ESP -->|"GPIO 5 (D5) + Pull-down"| ULN_C["ULN2803 IN1+IN2 / OUT1+OUT2"]
+    ESP -->|"GPIO 17 (TX2) [Future]"| ULN_W["ULN2803 IN3+IN4 / OUT3+OUT4"]
+    ESP -->|"GPIO 16 (RX2) via 470R"| RGB
 
-    COOL_P --> COOL_N["Strip3 (-) via JST 6-Pin"] --> ULN_C --> GND["Common GND (Pin 9)"]
-    WARM_P --> WARM_N["Warm White (-) via JST 6-Pin"] --> ULN_W --> GND
-    RGB_P --> RGB_RN["RGB R- via JST 6-Pin"] --> ULN_R --> GND
-    RGB_P --> RGB_GN["RGB G- via JST 6-Pin"] --> ULN_G --> GND
-    RGB_P --> RGB_BN["RGB B- via JST 6-Pin"] --> ULN_B --> GND
+    COOL_P --> COOL_N["Strip3 (-)"] --> ULN_C --> GND["Common GND (Pin 9)"]
+    WARM_P -.-> WARM_N["WW- [Future]"] -.-> ULN_W -.-> GND
 ```
 
 ---
 
-## 2. Optimal Controller Box & Dot-Board Layout
+## 2. Final `ESP32 DevKitV1` Pinout Mapping
 
-![Controller Box Physical Layout & Jack Orientation](../resources/controller-box-layout.png)
+Matches [light-bar/light-bar.ino](../light-bar/light-bar.ino) line-for-line:
 
-Inside the **`~115 × 72 × 38 mm` Controller Box**, components are arranged for the shortest possible traces and zero soldered wires on active modules:
+| Constant | `ESP32` Pin | Label | Direction | Connected To | Notes |
+| :--- | :---: | :---: | :--- | :--- | :--- |
+| `KNOB_CLK` | **`GPIO 21`** | `D21` | Input (`INPUT_PULLUP`) | `KY-040` `CLK` | Interrupt-driven encoder pulse A |
+| `KNOB_DT` | **`GPIO 19`** | `D19` | Input (`INPUT_PULLUP`) | `KY-040` `DT` | Interrupt-driven encoder pulse B |
+| `KNOB_SW` | **`GPIO 18`** | `D18` | Input (`INPUT_PULLUP`) | `KY-040` `SW` | Push-button (active LOW) |
+| `COOL_PIN` | **`GPIO 5`** | `D5` | Output (LEDC PWM) | `ULN2803APG` `IN1+IN2` | **Cool White** (`1000Hz`, `12-bit`) + **pull-down resistor (`470Ω–10kΩ`) to `GND`** |
+| `WARM_PIN` | **`GPIO 17`** | `TX2` | Output (LEDC PWM) | `ULN2803APG` `IN3+IN4` | **Future Warm White** (`12V COB CCT`) — add pull-down resistor when upgraded |
+| `RGB_PIN` | **`GPIO 16`** | `RX2` | Output (Data) | `WS2812B` `DIN` | Series `470Ω` resistor close to strip `DIN` |
+| Power | `VIN` | `VIN` | Power In | `LM2596` `5.00V OUT+` | Regulated `5.00V` rail |
+| Power | `3V3` | `3V3` | Power Out | `KY-040` `+` | Encoder pull-up supply |
+| Ground | `GND` | `GND` | Ground | Common `GND` | Shared across PSU, `LM2596`, `ESP32`, `ULN2803` Pin 9, knob, `WS2812B` |
 
-1. **Top of `5 × 7 cm` Dot Board (`ULN2803APG` in `18-pin` Socket):**
-   - Mounted directly beneath the **top-wall `JST XH 6-Pin` Light Bar Jack** so all `6` outputs (`+12V`, `Cool-`, `Warm-`, `R-`, `G-`, `B-`) route via short `~5 mm` straight traces directly out to the light bar cable.
-2. **Middle of `5 × 7 cm` Dot Board (`NodeMCU` on `2 × 15-Pin` Female Headers):**
-   - Rotated `90°` counter-clockwise so the **`Micro-USB` port points RIGHT** cleanly through a `16 × 10 mm` side cutout (allowing easy USB reflashing without opening the lid).
-   - In this orientation, `NodeMCU`'s `PWM` + knob pins (`D1, D2, D3, 3V3, GND, D5, D6, D7, D8, RX`) face **UP** straight toward `ULN2803APG`'s input row (`Pins 1–9`), while `VIN (5V)` and `GND` sit at bottom-right.
-3. **Left Side inside Box (`LM2596` Buck Converter — Zero Permanent Solder):**
-   - Connects to the left edge of the dot board using detachable **`JST XH 3-Pin`** (`12V` + `GND` input) and **`JST XH 2-Pin`** (`5.00V` + `GND` output -> NodeMCU `VIN`).
-   - Always keep `JST 2-Pin` **unplugged** while calibrating the `LM2596` trimpot to `5.00V`!
-4. **Bottom Wall (Desk / Wall Side — Opposite the Light Bar Jack):**
-   - **`DC-022`** (`12V` barrel input) and **`JST XH 5-Pin`** (`KY-040` Desk Knob cable) exit together on the bottom edge so wall power and the desk knob cable route cleanly in the same direction.
+> [!IMPORTANT]
+> **Cold-Boot Flicker Fix (`GPIO 5`):** `GPIO 5` outputs a brief glitch during ESP32 boot. Soldering a **`470Ω – 10kΩ` pull-down resistor** between `GPIO 5` (`D5`) and `GND` holds the `ULN2803APG` input firmly LOW on power-up so the Cool White strip never flashes before firmware takes over.
 
----
-
-## 3. Modular Connector Pinouts (`JST XH`)
-
-### A. Light Bar Head Output — `JST XH 6-Pin` (Top Box Wall)
-| Pin | Signal | Source inside Box | Light Bar Head Target |
-| :---: | :--- | :--- | :--- |
-| **1** | **`+12V` Common** | Main `12V` Rail (+ `ULN2803` Pin 10 `COM`) | Cool Series `+`, Warm `+`, RGB `+12V` |
-| **2** | **`Cool-`** | `ULN2803` `OUT1 + OUT2` (`Pins 18 + 17`) | Cool White Strip 3 `(-)` |
-| **3** | **`Warm-`** | `ULN2803` `OUT3 + OUT4` (`Pins 16 + 15`) | `12V` Warm White Strip `(-)` |
-| **4** | **`R-`** | `ULN2803` `OUT5` (`Pin 14`) | 4-Pin RGB Strip `R-` |
-| **5** | **`G-`** | `ULN2803` `OUT6` (`Pin 13`) | 4-Pin RGB Strip `G-` |
-| **6** | **`B-`** | `ULN2803` `OUT7` (`Pin 12`) | 4-Pin RGB Strip `B-` |
-
-### B. Desk Knob Pod Input — `JST XH 5-Pin` (Bottom Box Wall)
-| Pin | Signal | NodeMCU Pin | `KY-040` Pin |
-| :---: | :--- | :--- | :--- |
-| **1** | **`CLK`** | `D2` (`GPIO4`) | `CLK` |
-| **2** | **`DT`** | `RX` (`GPIO3`) | `DT` |
-| **3** | **`SW`** | `D3` (`GPIO0`) | `SW` |
-| **4** | **`+3.3V`** | `3V3` | `+` |
-| **5** | **`GND`** | `GND` | `GND` |
+> [!CAUTION]
+> **Do NOT Use the Aluminum Frame as `GND`:** The black anodized coating is an insulator, creates a `+12V` short risk, and conflicts with low-side switching via `ULN2803APG`. Always run a dedicated insulated `GND` wire to the light bar head.
 
 ---
 
-## 4. NodeMCU (`ESP8266`) Pinout Mapping
-
-| NodeMCU Label | ESP8266 GPIO | Direction | Connected To | Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| `D2` | `GPIO4` | Input | `KY-040` `CLK` | Quadrature encoder pulse A (interrupt-capable, boot-safe) |
-| `RX` | `GPIO3` | Input | `KY-040` `DT` | Quadrature encoder pulse B (*see USB flash note below*) |
-| `D3` | `GPIO0` | Input | `KY-040` `SW` | Push switch (active LOW) — *do not hold pressed at boot* |
-| `D5` | `GPIO14` | Output (PWM) | `ULN2803` Pins `1 + 2` | **Cool White** PWM (`1 kHz`) |
-| `D6` | `GPIO12` | Output (PWM) | `ULN2803` Pins `3 + 4` | **Warm White** PWM (`1 kHz`) |
-| `D7` | `GPIO13` | Output (PWM) | `ULN2803` Pin `5` | **RGB Red (`R-`)** PWM (`1 kHz`) |
-| `D8` | `GPIO15` | Output (PWM) | `ULN2803` Pin `6` | **RGB Green (`G-`)** PWM (`1 kHz`) — `ULN2803` keeps LOW at boot |
-| `D1` | `GPIO5` | Output (PWM) | `ULN2803` Pin `7` | **RGB Blue (`B-`)** PWM (`1 kHz`) |
-| `VIN` | — | Power In | `LM2596` `5.00V` via `JST 2-Pin` | Dedicated `5.0V` rail (`+5V Rec, +10V MAX`) |
-| `3V3` | — | Power Out | `KY-040` `+` via `JST 5-Pin` | Pull-up reference for encoder |
-| `GND` | — | Ground | Common `GND` | Shared across adapter, buck, MCU, `ULN2803` Pin 9, knob |
-
-> [!WARNING]
-> **Boot & USB Flashing Notes (`D3` and `RX`):**
-> - **`D3 (GPIO0)`:** Must remain unpressed (`HIGH`) when powering on so NodeMCU boots normally instead of entering flash mode.
-> - **`RX (GPIO3)`:** Connected to the `CP2102` USB-UART receive line. When flashing firmware over the right-side **Micro-USB** cutout, unplug the **`12V` adapter** and unplug the **`JST XH 5-Pin` Knob plug** so `DT` never interferes with UART upload. After initial flashing, use **Wi-Fi OTA** without unplugging anything.
-
----
-
-## 5. Cool White Series Wiring
-
-Wire the **3 identical `KM-5664LA-2A-SMT` strips in series** (`+` to `-` daisy chain). Because the `ULN2803APG` drops `~0.9V` internally, the `11.1V` remaining divides cleanly to **`~3.70V` per strip**:
+## 3. Cool White 3-Series Wiring
 
 ```text
-12V (+) ──▶ Strip1 (+) | Strip1 (-) ──▶ Strip2 (+) | Strip2 (-) ──▶ Strip3 (+) | Strip3 (-) ──▶ JST 6-Pin (Pin 2) ──▶ ULN2803 OUT1+OUT2 (Pins 17+18)
++12V ──▶ Strip1 (+) | Strip1 (-) ──▶ Strip2 (+) | Strip2 (-) ──▶ Strip3 (+) | Strip3 (-) ──▶ ULN2803 OUT1+OUT2 (Pins 18+17)
 ```
 
----
-
-## 6. `ULN2803APG` Single-IC Driver Pinout (18-Pin DIP)
-
-Solder the `18-pin` IC socket at the top of the dot board (notch facing left, pins `1/18`), then insert the `ULN2803APG` afterward:
-
-| Bottom Row (Facing NodeMCU) | Connect To | Top Row (Facing `JST 6-Pin`) | Connect To |
-| :--- | :--- | :--- | :--- |
-| **Pin 1 (`IN1`) + Pin 2 (`IN2`)** *(bridge)* | NodeMCU `D5` | **Pin 18 (`OUT1`) + Pin 17 (`OUT2`)** *(bridge)* | `JST 6-Pin` Pin 2 (`Cool-`) |
-| **Pin 3 (`IN3`) + Pin 4 (`IN4`)** *(bridge)* | NodeMCU `D6` | **Pin 16 (`OUT3`) + Pin 15 (`OUT4`)** *(bridge)* | `JST 6-Pin` Pin 3 (`Warm-`) |
-| **Pin 5 (`IN5`)** | NodeMCU `D7` | **Pin 14 (`OUT5`)** | `JST 6-Pin` Pin 4 (`R-`) |
-| **Pin 6 (`IN6`)** | NodeMCU `D8` | **Pin 13 (`OUT6`)** | `JST 6-Pin` Pin 5 (`G-`) |
-| **Pin 7 (`IN7`)** | NodeMCU `D1` | **Pin 12 (`OUT7`)** | `JST 6-Pin` Pin 6 (`B-`) |
-| **Pin 8 (`IN8`)** | *Spare (Leave NC)* | **Pin 11 (`OUT8`)** | *Spare (Leave NC)* |
-| **Pin 9 (`GND`)** | Common `GND` | **Pin 10 (`COM`)** | `+12V` *(clamp rail; **never** connect to GND)* |
-
-> [!NOTE]
-> Connect the 4-pin RGB strip's **`+12V` wire** directly to `JST 6-Pin` Pin 1 (`+12V` rail) alongside Cool White (`+`) and Warm White (`+`). The stock RGB controller box and IR remote are completely omitted.
+- Using **3 series strips** across `12V` (with `ULN2803APG` voltage drop) gives **`~3.7V – 4.0V` per strip** — full brightness and safe thermals.
 
 ---
 
-## 7. DIY Desk Knob 5-Wire Cable (`8mm` Heat-Shrink Bundle)
+## 4. `WS2812B` `5V` Addressable RGB Wiring
 
-Because the `KY-040` module requires **5 connections** (`CLK`, `DT`, `SW`, `+`, `GND`):
-- Take **5 distinct ~1m colored circuit wires** (easier to solder cleanly than tiny multi-core strands).
-- Solder the `KY-040` end directly inside the desk knob pod (or strip/solder onto the `KY-040` pins), insulating every individual pin joint with **`2mm` heat-shrink tubing**.
-- Thread all 5 wires neatly through **`8mm` heat-shrink tubing** (shrink sections or full length cleanly) to create one durable flex cable, and match the opposite end pin-for-pin to **`JST XH 5-Pin`** (`CLK(D2), DT(RX), SW(D3), 3.3V, GND`).
-- Double-check continuity and pin color order with a multimeter before plugging into the controller box!
+- **`+5V`:** Connected to `LM2596` `5.00V OUT+` with a **`470µF 16V` electrolytic capacitor** across `+5V` and `GND` (watch polarity: striped negative leg → `GND`).
+- **`DIN`:** Connected to `ESP32 GPIO 16` (`RX2`) through a **`470Ω` series data resistor** to protect the first LED pixel.
+- **`GND`:** Shared with `LM2596` `OUT-` and `ESP32 GND`.
 
 ---
 
-## 8. Pre-Power & Bring-Up Checklist
+## 5. Mechanical Build & Optical Layout
 
-Perform these steps **in order** to protect the NodeMCU and LEDs:
+![Matte-Black Controller Box](../resources/controller-box-finished.jpg) ![KY-1230 12V 3A PSU](../resources/power-supply-ky1230.jpg)
 
-1. **Inspect Socket & Headers Before Inserting Chips:**
-   - Unplug `NodeMCU`, `ULN2803APG`, `JST 2-Pin`, `JST 5-Pin`, and `JST 6-Pin` first.
-   - Check solder joints on the `5 × 7 cm` dot board with a multimeter continuity test so `12V`, `5V`, and `GND` have zero solder bridges.
-2. **Calibrate `LM2596` (`5.00V`) Isolated (`JST 2-Pin` Unplugged):**
-   - Plug `HONOTO 12V 1.5A` into `DC-022`, connect `JST 3-Pin` (`12V` -> `LM2596 IN`), and leave **`JST 2-Pin` (`5V OUT`) UNPLUGGED**.
-   - Measure `LM2596` `OUT+ / OUT-` with a multimeter and turn the brass trimpot until it reads **`5.00V`** (`4.95V – 5.05V`). Power off before plugging `JST 2-Pin`.
-3. **Verify `VIN` & `ULN2803` Socket Rails:**
-   - Plug in `JST 2-Pin`, briefly power `12V`, and confirm `5.00V` at the `NodeMCU VIN` socket pin and `+12V` at `ULN2803` Pin 10 (`COM`) / `JST 6-Pin` Pin 1. Power off.
-4. **Insert `ULN2803APG`, `NodeMCU`, and Light/Knob Plugs:**
-   - Seat `ULN2803APG` (notch aligned to Pin 1), plug `NodeMCU` into the `2 × 15-pin` headers (`USB` facing right), and plug in `JST 5-Pin` and `JST 6-Pin`.
-5. **Verify Cool White Series Voltage & All 5 PWM Channels:**
-   - Power on and measure across one of the 3 Cool White strips (`~3.65V – 3.75V`).
-   - Test Cool White, Warm White, RGB Red, RGB Green, Blue, and `KY-040` turns/clicks across the full range.
-6. **10-Minute Thermal Soak Test:**
-   - Run white + RGB channels together with Wi-Fi active and verify the `HONOTO 12V 1.5A` adapter, `LM2596`, `ULN2803APG`, and LED strips stay comfortably cool before sealing the enclosure.
+1. **Controller Box Enclosure:**
+   - Panel-mounted `DC-022` barrel jack on the housing wall.
+   - Two-screw removable lid with internal **`JST XH` connectors** so the light bar and knob detach cleanly for servicing.
+2. **60cm L-Step Dual Aluminum Frame:**
+   - Front profile (Cool White) + Rear profile (`WS2812B` 60 LEDs) bonded in an **L-step** shape.
+   - **`2cm` Glare-Cutoff Strip:** Attached along the front lip to block diffuse side spill from hitting the laptop screen.
+   - **Rear Baffle Strip:** Separates the `WS2812B` strip so rear wall light never bleeds onto the monitor bezel.
+3. **`1/2"` Matte-Black PVC Arm:**
+   - Vertical height: `42–45 cm`; forward cantilever reach: `12–15 cm`.
+   - All cables routed internally inside the pipe down to the controller box.
+4. **Rotary Knob Pod (PVC):**
+   - Matte-black PVC cap/housing with `2–3 mm` click clearance and a single rear cable exit.
+
+---
+
+## 6. Verification Checklist (Completed)
+
+- [x] `LM2596` calibrated to **`5.00V`** isolated before connecting `ESP32` / `WS2812B`
+- [x] Dedicated `GND` wire verified with multimeter (zero continuity to anodized aluminum frame)
+- [x] `GPIO 5` pull-down resistor verified — zero cold-boot flicker
+- [x] **2-hour burn-in test** passed with stable temperatures on aluminum profiles, controller box, and `KY-1230 12V 3A` PSU

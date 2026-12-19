@@ -16,6 +16,10 @@ build/
 .DS_Store
 Thumbs.db
 
+# Wi-Fi credentials / local secrets
+secrets.h
+**/secrets.h
+
 # Temporary / local notes
 *.tmp
 *.bak

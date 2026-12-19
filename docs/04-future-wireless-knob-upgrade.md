@@ -1,7 +1,7 @@
 # 04 — Future Wireless BLE Knob Upgrade (`ESP32` + `nRF52840`)
 
 > [!NOTE]
-> **Future Upgrade Plan (Phase 4):** This document outlines the optional, modular upgrade from the wired `NodeMCU + 5-Wire KY-040` setup to a **100% wireless, rechargeable desk knob** (matching commercial Xiaomi / Yeelight Pro wireless pucks) without reworking the power stage, `ULN2803APG` driver, or LED strips.
+> **Future Upgrade Plan (Phase 4):** Because the completed build **already uses an `ESP32 DevKitV1`**, upgrading to a **100% wireless, rechargeable desk knob** only requires building the `Pro Micro nRF52840` battery knob pod and adding BLE Central support to `light-bar/light-bar.ino`!
 
 ---
 
@@ -17,9 +17,10 @@ flowchart LR
     NRF -.->|"BLE 5.0 (~2ms Wake, ~3uA Sleep)"| ESP
 
     subgraph BAR["Light Bar Mount (Wall Powered)"]
-        PSU["HONOTO 12V 1.5A"] -->|"5.00V via LM2596"| ESP["ESP32 DevKit (Wi-Fi + BLE)"]
-        ESP -->|"5x Hardware LEDC PWM"| ULN["ULN2803APG Driver IC"]
-        ULN --> LEDS["Cool + Warm + Direct 4-Pin RGB"]
+        PSU["KY-1230 12V 3A"] -->|"5.00V via LM2596"| ESP["ESP32 DevKitV1 (Already Installed)"]
+        ESP -->|"GPIO 5/17 LEDC PWM"| ULN["ULN2803APG Driver IC"]
+        ESP -->|"GPIO 16 Data"| WS["WS2812B 5V (60 LEDs)"]
+        ULN --> LEDS["Cool White 3-Series + Future 12V COB CCT"]
     end
 ```
 
@@ -62,13 +63,11 @@ flowchart LR
 ### A. Light Bar Controller (`ESP32` -> `ULN2803APG`)
 All 5 selected `ESP32` GPIOs are clean, boot-safe hardware LEDC PWM pins:
 
-| `ESP32` Pin | `ULN2803APG` Input | Lighting Channel |
+| `ESP32` Pin | Connected To | Lighting Channel |
 | :--- | :--- | :--- |
-| `GPIO16` | Pins `1 + 2` (`IN1, IN2`) | **Cool White** (3x series) |
-| `GPIO17` | Pins `3 + 4` (`IN3, IN4`) | **Warm White** (`12V` strip) |
-| `GPIO18` | Pin `5` (`IN5`) | **RGB Red (`R-`)** |
-| `GPIO19` | Pin `6` (`IN6`) | **RGB Green (`G-`)** |
-| `GPIO21` | Pin `7` (`IN7`) | **RGB Blue (`B-`)** |
+| `GPIO 5` (`D5`) | `ULN2803APG` Pins `1 + 2` | **Cool White** (3x series) |
+| `GPIO 17` (`TX2`) | `ULN2803APG` Pins `3 + 4` | **Warm White** (`12V COB CCT` future upgrade) |
+| `GPIO 16` (`RX2`) | `WS2812B DIN` via `470Ω` | **Back Ambient RGB** (`60` LEDs) |
 | `VIN` / `GND` | `LM2596 5.00V` / Common `GND` | Power & ground |
 
 ### B. Wireless Desk Knob (`Pro Micro nRF52840` + `KY-040`)
