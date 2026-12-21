@@ -45,6 +45,7 @@ void handleKnob() {
     if (!cfg.powerOn) {
       cfg.powerOn = true;
     } else {
+      activePreset = -1;
       int change = steps * 10;
       if (cfg.knobMode == 0 || cfg.knobMode == 2) {
         cfg.whiteBright = constrain((int)cfg.whiteBright + change, 0, 255);

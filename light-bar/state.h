@@ -17,8 +17,16 @@ struct Settings {
 
 extern Settings cfg;
 extern bool forceRgbRender;
-extern uint8_t pomodoroMins;      // 0 = Off, 25 or 45 mins (session setting)
+extern bool circadianOn;
+extern int8_t activePreset;       // -1 = Custom, 0..7 = Active Quick Preset
+extern uint8_t pomodoroMins;      // 0 = Off, 25 or 45 mins
 extern unsigned long pomodoroStart;
+
+// Front task timer: 0 = Off, 1 = Sunrise (15m), 2 = Sleep (15m)
+extern uint8_t timerMode;
+extern unsigned long timerStartMs;
+extern uint8_t timerStartWhite;
+extern uint8_t timerStartRgb;
 
 void loadSettings();
 void saveSettings();

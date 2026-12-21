@@ -2,7 +2,7 @@
 #include <Arduino.h>
 
 // Firmware version (shown in Web UI & API)
-#define FW_VERSION      "2.1.0"
+#define FW_VERSION      "2.2.1"
 
 // ESP32 DevKitV1 Hardware Pin Mapping
 #define KNOB_CLK        21  // D21 (GPIO 21)
@@ -22,7 +22,11 @@
 #define MAX_LEDS        150
 #define DEFAULT_LEDS    60
 #define RGB_BRIGHT_MAX  165  // ~65% cap to protect 5V buck rail at full white
-#define NUM_PATTERNS    16
+#define NUM_PATTERNS    23
+
+// NTP Auto-Circadian (Sri Lanka UTC+5:30)
+#define NTP_SERVER      "pool.ntp.org"
+#define TZ_OFFSET_SEC   19800
 
 // Persistence & Timing
 #define EEPROM_SIZE     512

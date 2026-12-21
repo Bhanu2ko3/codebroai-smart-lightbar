@@ -4,15 +4,26 @@
 
 Settings cfg;
 bool forceRgbRender = true;
+bool circadianOn = false;
+int8_t activePreset = -1;
 uint8_t pomodoroMins = 0;
 unsigned long pomodoroStart = 0;
+
+uint8_t timerMode = 0;
+unsigned long timerStartMs = 0;
+uint8_t timerStartWhite = 0;
+uint8_t timerStartRgb = 0;
 
 static bool needSave = false;
 static unsigned long lastChangeTime = 0;
 
+// Store extra v2.2 flags safely after Settings without breaking EEPROM_MAGIC
+static const int EXTRA_ADDR = sizeof(Settings) + 8;
+
 void saveSettings() {
   cfg.magic = EEPROM_MAGIC;
   EEPROM.put(0, cfg);
+  EEPROM.write(EXTRA_ADDR, circadianOn ? 1 : 0);
   EEPROM.commit();
   needSave = false;
 }
@@ -31,7 +42,11 @@ void loadSettings() {
     cfg.r2 = 255; cfg.g2 = 40; cfg.b2 = 120;
     cfg.effectSpeed = 50;
     cfg.numLeds = DEFAULT_LEDS;
+    circadianOn = false;
     saveSettings();
+  } else {
+    uint8_t cFlag = EEPROM.read(EXTRA_ADDR);
+    circadianOn = (cFlag == 1);
   }
   cfg.rgbEffect %= NUM_PATTERNS;
   cfg.rgbBright = constrain(cfg.rgbBright, 0, RGB_BRIGHT_MAX);
