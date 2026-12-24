@@ -18,23 +18,28 @@ import time
 import urllib.request
 
 DEFAULT_HOST = "lightbar.local"
+FALLBACK_IP = "192.168.1.18"
 DEFAULT_PORT = 21324
 DEFAULT_LEDS = 35
 SAMPLE_RATE = 16000
 CHUNK_SAMPLES = 320  # 20ms chunks -> 50 FPS
+NO_PROXY_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
 def resolve_host(host: str) -> str:
     try:
         return socket.gethostbyname(host)
     except socket.gaierror:
+        if host == DEFAULT_HOST:
+            print(f"[Info] '{host}' blocked by VPN DNS; using fallback IP {FALLBACK_IP}")
+            return FALLBACK_IP
         print(f"[Error] Could not resolve '{host}'. Pass --ip <ESP32_IP> directly.")
         sys.exit(1)
 
 
 def fetch_led_count(ip: str, fallback: int) -> int:
     try:
-        with urllib.request.urlopen(f"http://{ip}/state", timeout=1.5) as resp:
+        with NO_PROXY_OPENER.open(f"http://{ip}/state", timeout=1.5) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             nl = int(data.get("nl", fallback))
             if 1 <= nl <= 150:

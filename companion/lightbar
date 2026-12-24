@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# CodeBro LightBar Pro — Global CLI Wrapper
+# Install via: ./companion/install_ubuntu.sh
+
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+
+case "${1:-tray}" in
+  tray)
+    nohup /usr/bin/python3 "${SCRIPT_DIR}/tray_app.py" >/dev/null 2>&1 &
+    echo "CodeBro LightBar Pro Tray started in background."
+    ;;
+  screen)
+    shift
+    exec /usr/bin/python3 "${SCRIPT_DIR}/screen_sync.py" "$@"
+    ;;
+  music|audio)
+    shift
+    exec /usr/bin/python3 "${SCRIPT_DIR}/audio_sync.py" "$@"
+    ;;
+  *)
+    exec "${SCRIPT_DIR}/hotkey.sh" "$@"
+    ;;
+esac
